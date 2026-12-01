@@ -4,7 +4,9 @@
 // edge on 1-minute bars), harvest the oscillations around the drift with a grid
 // whose step breathes with recent volatility, keep a cash reserve to buy dips,
 // and rebalance on a schedule so the entry always clears the 20-trade bar even
-// in a quiet 4-hour window.
+// in a quiet 4-hour window. Buy step 0.25x the trailing range (tuned 2026-12-01:
+// 0.25 beats 0.30 by +$0.91 on dev, +$13.73 vs +$12.82, same 25-trade worst
+// 4h block; 0.20/0.22/0.28 all score lower).
 //
 // Why not the obvious alternatives (measured on the frozen 24h dev window with
 // an exact-integer replay of the harness fill model):
@@ -17,8 +19,8 @@
 //     20-trade guardrail on the race window.
 // The grid below keeps the core long, sells small chunks into strength, rebuys
 // small pullbacks, and pays ~$0.20 per scheduled rebalance trade to guarantee
-// the trade count. Dev-window result (local grade): +$12.82, 153 trades,
-// max drawdown 2.8%.
+// the trade count. Dev-window result (local grade): +$13.73, 159 trades,
+// max drawdown 3.0%.
 //
 // Determinism: no clock, no randomness, no environment, no network. Every
 // decision is a pure function of the bars seen so far. All money math is
@@ -44,7 +46,7 @@ const RANGE_WINDOW = 30; // bars of trailing closes that set the step
 const SELL_STEP_K = 0.6; // sell step = 0.6x trailing 30-bar range, clamped [10, 40]
 const SELL_STEP_LO = 10;
 const SELL_STEP_HI = 40;
-const BUY_STEP_K = 0.3; // buy step = 0.3x trailing 30-bar range, clamped [8, 20]
+const BUY_STEP_K = 0.25; // buy step = 0.25x trailing 30-bar range, clamped [8, 20]
 const BUY_STEP_LO = 8;
 const BUY_STEP_HI = 20;
 const LADDER_BPS = 50; // average down every further 50 bps below the anchor
